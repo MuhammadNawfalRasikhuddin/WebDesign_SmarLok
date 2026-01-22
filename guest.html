@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jelajah Produk | SmarLok</title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png?v=2">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- 3D & Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: { 
+                    colors: { 
+                        primary: '#8B5CF6', 
+                        secondary: '#34D399', 
+                        dark: '#0F172A', 
+                        light: '#F8FAFC' 
+                    }, 
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'bounce-short': 'bounceShort 0.5s ease-in-out 1',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+                        bounceShort: { '0%, 100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(1.2)' } },
+                        pulseGlow: { '0%, 100%': { boxShadow: '0 0 0 0 rgba(139, 92, 246, 0.7)' }, '70%': { boxShadow: '0 0 0 10px rgba(139, 92, 246, 0)' } }
+                    }
+                } 
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; overflow-x: hidden; }
+        
+        /* Cursor Custom */
+        .cursor-dot, .cursor-outline {
+            position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 9999; pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background-color: #8B5CF6; }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(139, 92, 246, 0.5); transition: width 0.2s, height 0.2s; }
+
+        /* Card Styling */
+        .product-card { 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            backface-visibility: hidden; 
+            opacity: 0; /* Hidden initially for GSAP */
+            transform: translateY(50px);
+        } 
+        .product-card:hover { 
+            transform: translateY(-10px) scale(1.02); 
+            box-shadow: 0 20px 40px -5px rgba(139, 92, 246, 0.2); 
+            border-color: #8B5CF6; 
+            z-index: 10;
+        }
+
+        /* Category Pill Active */
+        .cat-btn.active { 
+            background-color: #0F172A; 
+            color: white; 
+            border-color: #0F172A; 
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 3D Canvas */
+        #guest-banner-3d { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.6; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-light text-slate-600">
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- NAVBAR -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 px-6 py-4 transition-all duration-300">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <img src="assets/images/logo.png" class="w-10 h-10 object-contain transform group-hover:scale-110 transition duration-300 drop-shadow-md">
+                <div class="flex flex-col">
+                    <h1 class="text-xl font-bold text-slate-800 leading-none group-hover:text-primary transition-colors">SmarLok</h1>
+                    <span class="text-[10px] text-primary font-bold uppercase tracking-wider">Guest Mode</span>
+                </div>
+            </a>
+            
+            <div class="flex-1 max-w-lg mx-8 hidden md:block relative group">
+                <input type="text" id="guest-search" onkeyup="filterProducts()" placeholder="Cari barang sewa, surplus food..." class="w-full pl-11 pr-4 py-2.5 bg-slate-100 rounded-full text-sm focus:ring-2 focus:ring-primary/50 outline-none transition-all placeholder:text-slate-400 border border-transparent focus:bg-white focus:border-primary/20">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors"></i>
+            </div>
+
+            <div class="flex gap-3">
+                <a href="login.html" class="px-5 py-2 rounded-full text-slate-600 hover:text-primary font-bold text-sm transition hover:bg-primary/5">Masuk</a>
+                <a href="register.html" class="px-6 py-2 rounded-full bg-primary text-white font-bold text-sm hover:bg-primaryDark shadow-lg transform hover:scale-105 transition flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Daftar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3D BANNER CONVERSION -->
+    <div class="bg-dark text-white py-16 px-6 text-center relative overflow-hidden group">
+        
+        <!-- 3D Background Container -->
+        <div id="guest-banner-3d"></div>
+        
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-dark/50 z-0"></div>
+
+        <!-- Floating Particles (CSS Animation) -->
+        <div class="absolute top-10 left-10 w-4 h-4 bg-primary rounded-full blur-sm animate-float" style="animation-delay: 0s;"></div>
+        <div class="absolute bottom-20 right-20 w-6 h-6 bg-secondary rounded-full blur-sm animate-float" style="animation-delay: 2s;"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto mt-8">
+            <div class="inline-flex items-center gap-2 py-1 px-3 rounded-full bg-white/10 border border-white/20 text-secondary text-xs font-bold mb-6 backdrop-blur-md animate-pulse-glow">
+                <i class="fa-solid fa-lock"></i> Mode Tamu Aktif
+            </div>
+            <h2 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                Jelajahi Pasar <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Masa Depan.</span>
+            </h2>
+            <p class="text-slate-300 mb-10 text-lg max-w-2xl mx-auto leading-relaxed">
+                Lihat-lihat dulu, daftar nanti. Temukan ribuan produk lokal berkualitas, mulai dari sewa kamera hingga makanan surplus murah.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="register.html" class="inline-flex items-center justify-center gap-2 bg-white text-slate-900 px-8 py-4 rounded-full font-bold hover:scale-105 transition shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                    <i class="fa-solid fa-rocket"></i> Buat Akun Gratis
+                </a>
+                <a href="login.html" class="inline-flex items-center justify-center gap-2 border border-white/30 text-white px-8 py-4 rounded-full font-bold hover:bg-white/10 transition backdrop-blur-sm">
+                    Sudah Punya Akun?
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORY PILLS (FUNCTIONAL) -->
+    <div class="container mx-auto px-6 -mt-8 relative z-20">
+        <div class="bg-white/80 backdrop-blur-xl p-4 rounded-2xl shadow-xl border border-white flex gap-4 overflow-x-auto no-scrollbar justify-start md:justify-center">
+            <button onclick="filterCategory('Semua')" class="cat-btn active flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:border-primary hover:text-primary transition transform whitespace-nowrap">
+                <i class="fa-solid fa-fire"></i> Trending
+            </button>
+            <button onclick="filterCategory('Elektronik')" class="cat-btn flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:border-primary hover:text-primary transition transform whitespace-nowrap">
+                <i class="fa-solid fa-camera"></i> Elektronik
+            </button>
+            <button onclick="filterCategory('Makanan')" class="cat-btn flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:border-primary hover:text-primary transition transform whitespace-nowrap">
+                <i class="fa-solid fa-utensils"></i> Food Surplus
+            </button>
+            <button onclick="filterCategory('Fashion')" class="cat-btn flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:border-primary hover:text-primary transition transform whitespace-nowrap">
+                <i class="fa-solid fa-shirt"></i> Fashion
+            </button>
+            <button onclick="filterCategory('Jasa')" class="cat-btn flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:border-primary hover:text-primary transition transform whitespace-nowrap">
+                <i class="fa-solid fa-briefcase"></i> Jasa
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="container mx-auto px-6 py-16">
+        <div class="flex justify-between items-end mb-10">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-800">Rekomendasi Untukmu</h3>
+                <p class="text-slate-500 text-sm mt-1">Berdasarkan lokasi terdekat (Simulasi)</p>
+            </div>
+            <button class="text-primary font-bold text-sm hover:underline flex items-center gap-1 group">
+                Lihat Semua <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+        
+        <!-- Grid Container -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8" id="product-grid">
+            <!-- JS Injected -->
+        </div>
+        
+        <div class="text-center mt-16">
+            <button class="px-8 py-3 bg-white border border-slate-200 rounded-full text-slate-500 hover:text-primary hover:border-primary transition text-sm font-bold inline-flex items-center gap-2 group shadow-sm hover:shadow-md">
+                <i class="fa-solid fa-spinner group-hover:animate-spin"></i> Muat Lebih Banyak
+            </button>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL (Pop-up Trap with 3D feel) -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-2xl relative overflow-hidden transform scale-90 opacity-0 transition-all duration-300" id="modal-card">
+            <!-- Decor Gradient -->
+            <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none"></div>
+            
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 shadow-sm animate-bounce-short">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Login Diperlukan</h3>
+            <p class="text-slate-500 mb-8 text-sm leading-relaxed px-4">
+                Ups! Fitur transaksi dan negosiasi harga hanya tersedia untuk member. Yuk gabung sekarang!
+            </p>
+            <div class="space-y-3">
+                <a href="login.html" class="block w-full bg-primary text-white py-3.5 rounded-xl font-bold hover:bg-primaryDark transition shadow-lg shadow-primary/30 transform hover:-translate-y-1">
+                    Masuk Akun
+                </a>
+                <a href="register.html" class="block w-full bg-white border border-slate-200 text-slate-600 py-3.5 rounded-xl font-bold hover:bg-slate-50 transition">
+                    Daftar Baru
+                </a>
+                <button onclick="closeModal()" class="text-xs text-slate-400 hover:text-slate-600 mt-4 underline">Kembali melihat-lihat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER SIMPLE -->
+    <footer class="bg-white border-t border-slate-200 py-10 mt-auto">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <img src="assets/images/logo.png" class="w-6 h-6 object-contain grayscale opacity-50">
+                <span class="font-bold text-slate-400">SmarLok &copy; 2026</span>
+            </div>
+            <div class="flex gap-6 text-sm text-slate-400 font-medium">
+                <a href="#" class="hover:text-primary transition">Privacy</a>
+                <a href="#" class="hover:text-primary transition">Terms</a>
+                <a href="#" class="hover:text-primary transition">Help</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 3D ANIMATION: ABSTRACT PARTICLES (BANNER) ---
+        const init3D = () => {
+            const container = document.getElementById('guest-banner-3d');
+            if(!container) return;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0F172A, 0.05);
+
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create Floating Particles
+            const geometry = new THREE.BufferGeometry();
+            const count = 1000;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+
+            for(let i = 0; i < count * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 20; 
+                colors[i] = Math.random(); 
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.1,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            camera.position.z = 5;
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                
+                particles.rotation.y += 0.001;
+                particles.rotation.x += 0.0005;
+
+                particles.rotation.x += mouseY * 0.005;
+                particles.rotation.y += mouseX * 0.005;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        };
+
+        // --- DATASET LENGKAP & FALLBACK ---
+        // Menggunakan path gambar lokal + fallback onerror (allProducts)
+        const allProducts = [
+            { id: 1, name: "Kamera Sony A6000", category: "Elektronik", price: 50000, img: "assets/images/products/kamera.jpg", type: "Sewa", seller: "Rental Agung", rating: 4.8 },
+            { id: 2, name: "Lensa Canon 50mm", category: "Elektronik", price: 35000, img: "assets/images/products/lensa.jpg", type: "Sewa", seller: "Rental Agung", rating: 4.7 },
+            { id: 3, name: "GoPro Action Cam", category: "Elektronik", price: 75000, img: "assets/images/products/gopro.jpg", type: "Sewa", seller: "GoAction Rent", rating: 4.9 },
+            { id: 4, name: "Drone DJI Mini 2", category: "Elektronik", price: 150000, img: "assets/images/products/drone.jpg", type: "Sewa", seller: "Sky View", rating: 5.0 },
+            { id: 5, name: "Proyektor Mini HD", category: "Elektronik", price: 100000, img: "assets/images/products/proyektor.jpg", type: "Sewa", seller: "Event Solution", rating: 4.6 },
+            { id: 6, name: "iPad Pro", category: "Elektronik", price: 120000, img: "assets/images/products/ipad.jpg", type: "Sewa", seller: "Gadget Rent", rating: 4.8 },
+            { id: 7, name: "Roti Tawar (Sisa Stok)", category: "Makanan", price: 8000, img: "assets/images/products/roti.jpg", type: "Surplus", seller: "Bakery Marni", rating: 4.9 },
+            { id: 8, name: "Donat Kentang", category: "Makanan", price: 15000, img: "assets/images/products/donat.jpg", type: "Surplus", seller: "Donat Bahagia", rating: 4.5 },
+            { id: 9, name: "Nasi Box Catering", category: "Makanan", price: 12000, img: "assets/images/products/nasi.jpg", type: "Surplus", seller: "Berkah Catering", rating: 4.7 },
+            { id: 10, name: "Croissant (End of Day)", category: "Makanan", price: 10000, img: "assets/images/products/croissant.jpg", type: "Surplus", seller: "French Bakery", rating: 4.8 },
+            { id: 11, name: "Jasa Foto Studio", category: "Jasa", price: 150000, img: "assets/images/products/jasa-foto.jpg", type: "Jasa", seller: "Studio Kreatif", rating: 5.0 },
+            { id: 12, name: "Desain Logo UMKM", category: "Jasa", price: 100000, img: "assets/images/products/jasa-desain.jpg", type: "Jasa", seller: "Grafis Kita", rating: 4.8 },
+            { id: 13, name: "Cuci Sepatu Premium", category: "Jasa", price: 30000, img: "assets/images/products/cuci-sepatu.jpg", type: "Jasa", seller: "Clean Kicks", rating: 4.7 },
+            { id: 14, name: "Servis Laptop", category: "Jasa", price: 75000, img: "assets/images/products/servis.jpg", type: "Jasa", seller: "Teknisi Handal", rating: 4.6 },
+            { id: 15, name: "Kebaya Modern", category: "Fashion", price: 150000, img: "assets/images/products/kebaya.jpg", type: "Sewa", seller: "Butik Cantik", rating: 4.9 },
+            { id: 16, name: "Jas Formal Pria", category: "Fashion", price: 100000, img: "assets/images/products/jas.jpg", type: "Sewa", seller: "Men Suit", rating: 4.7 },
+            { id: 17, name: "Tas Gunung Eiger", category: "Hobi", price: 40000, img: "assets/images/products/tas.jpg", type: "Sewa", seller: "Outdoor Rent", rating: 4.8 },
+            { id: 18, name: "Bor Listrik", category: "Hobi", price: 25000, img: "assets/images/products/bor.jpg", type: "Sewa", seller: "Toko Perkakas", rating: 4.5 },
+            { id: 19, name: "Tenda Camping 4P", category: "Hobi", price: 50000, img: "assets/images/products/tenda.jpg", type: "Sewa", seller: "Outdoor Rent", rating: 4.7 },
+            { id: 20, name: "Sepeda Lipat", category: "Hobi", price: 35000, img: "assets/images/products/sepeda.jpg", type: "Sewa", seller: "Gowes Rent", rating: 4.6 },
+            { id: 21, name: "PS5 Console", category: "Hobi", price: 150000, img: "assets/images/products/ps5.jpg", type: "Sewa", seller: "Game Zone", rating: 4.9 },
+            { id: 22, name: "Helm Full Face", category: "Otomotif", price: 20000, img: "assets/images/products/helm.jpg", type: "Sewa", seller: "Moto Rent", rating: 4.5 },
+            { id: 23, name: "Pompa Ban Elektrik", category: "Otomotif", price: 15000, img: "assets/images/products/pompa.jpg", type: "Sewa", seller: "Bengkel Berkah", rating: 4.6 }
+        ];
+
+        let cart = [];
+        let currentCategory = 'Semua';
+
+        // --- INIT & RENDER ---
+        document.addEventListener('DOMContentLoaded', () => {
+            init3D();
+            renderProducts(allProducts); // Fixed: Menggunakan 'allProducts'
+            animateGrid();
+
+            // Custom Cursor (Desktop)
+            if(window.innerWidth > 768) {
+                const dot = document.querySelector('.cursor-dot');
+                const outline = document.querySelector('.cursor-outline');
+                window.addEventListener('mousemove', (e) => {
+                    dot.style.left = `${e.clientX}px`; dot.style.top = `${e.clientY}px`;
+                    outline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
+                });
+            }
+        });
+
+        // --- FILTER & RENDER ---
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            // Update Active Button
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-slate-900', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+                
+                const btnText = btn.textContent.trim();
+                if(category === 'Semua' && btnText.includes('Trending')) {
+                    btn.classList.add('active', 'bg-slate-900', 'text-white');
+                    btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                } else if(btnText.includes(category)) {
+                    btn.classList.add('active', 'bg-slate-900', 'text-white');
+                    btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                }
+            });
+
+            if (category === 'Semua') renderProducts(allProducts); 
+            else renderProducts(allProducts.filter(p => p.category === category));
+            
+            animateGrid();
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('guest-search').value.toLowerCase();
+            const filtered = allProducts.filter(p => (p.name.toLowerCase().includes(query) || p.seller.toLowerCase().includes(query)) && (currentCategory === 'Semua' || p.category === currentCategory));
+            renderProducts(filtered);
+        }
+
+        function renderProducts(data) {
+            const grid = document.getElementById('product-grid');
+            if(!grid) return;
+            if(data.length === 0) { grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400">Tidak ada produk ditemukan.</div>'; return; }
+            
+            grid.innerHTML = data.map(p => {
+                const badgeColor = p.type === 'Sewa' ? 'bg-blue-50 text-blue-600' : (p.type === 'Surplus' ? 'bg-green-50 text-green-600' : 'bg-purple-50 text-purple-600');
+                
+                // Fallback Logic: Jika gambar lokal tidak ada, pakai placeholder online
+                const placeholder = `https://placehold.co/400x400/e2e8f0/64748b?text=${p.name.split(' ')[0]}`;
+                
+                return `
+                <div class="product-card bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden group cursor-pointer relative" onclick="openModal()">
+                    <div class="relative h-56 bg-slate-100 overflow-hidden">
+                        <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" 
+                             onerror="this.src='${placeholder}'">
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition"></div>
+                        <div class="absolute top-3 left-3 ${badgeColor} px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur-md bg-opacity-90">
+                            ${p.type}
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-1">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">${p.seller}</p>
+                            <div class="flex items-center gap-1 text-[10px] font-bold text-yellow-400">
+                                <i class="fa-solid fa-star"></i> ${p.rating}
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-2 truncate group-hover:text-primary transition-colors">${p.name}</h4>
+                        <div class="flex justify-between items-center">
+                            <p class="text-primary font-bold text-lg">Rp ${p.price.toLocaleString()}</p>
+                            <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary group-hover:text-white transition shadow-sm">
+                                <i class="fa-solid fa-cart-plus text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+        
+        function animateGrid() {
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.fromTo(".product-card", 
+                { opacity: 0, y: 50 }, 
+                { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: "power3.out", scrollTrigger: "#product-grid" }
+            );
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal() {
+            const modal = document.getElementById('login-modal');
+            const card = document.getElementById('modal-card');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // Animate Modal In
+            gsap.to(card, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.7)" });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('login-modal');
+            const card = document.getElementById('modal-card');
+            // Animate Modal Out
+            gsap.to(card, { 
+                scale: 0.9, 
+                opacity: 0, 
+                duration: 0.3, 
+                onComplete: () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                } 
+            });
+        }
+    </script>
+</body>
+</html>

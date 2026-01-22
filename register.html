@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar & Onboarding | SmarLok</title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png?v=2">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Three.js untuk Animasi 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6',
+                        secondary: '#34D399',
+                        dark: '#0F172A',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    animation: {
+                        'slide-in': 'slideIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { transform: 'translateX(50px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .step-content { display: none; }
+        .step-content.active { display: block; animation: slide-in 0.5s; }
+        .role-card:hover { border-color: #8B5CF6; background-color: #F5F3FF; transform: translateY(-5px); }
+        .role-card.selected { border-color: #8B5CF6; background-color: #F5F3FF; ring: 2px solid #8B5CF6; }
+        
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; 
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-slate-600 bg-light min-h-screen flex flex-col items-center justify-center p-6">
+
+    <!-- Container Utama -->
+    <div class="bg-white w-full max-w-5xl h-[650px] rounded-[2.5rem] shadow-2xl overflow-hidden flex relative">
+        
+        <!-- HEADER (Back Button) -->
+        <a href="index.html" class="absolute top-8 left-8 z-30 flex items-center gap-2 text-sm font-bold text-slate-400 hover:text-primary transition bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+            <i class="fa-solid fa-arrow-left"></i> Batal
+        </a>
+
+        <!-- LEFT SIDE: VISUAL 3D -->
+        <div class="hidden md:flex w-5/12 bg-dark relative flex-col justify-center items-center p-12 text-center text-white transition-all duration-500 overflow-hidden" id="left-panel">
+            
+            <!-- 3D Canvas Background -->
+            <div id="canvas-container"></div>
+
+            <!-- Gradient Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-b from-dark/30 via-transparent to-dark/80 z-0 pointer-events-none"></div>
+
+            <!-- Dynamic Image/Icon -->
+            <div class="relative z-10">
+                <div id="slide-icon" class="w-28 h-28 bg-white/10 backdrop-blur-md rounded-[2rem] flex items-center justify-center text-5xl mb-8 shadow-2xl animate-float border border-white/20">
+                    <i class="fa-solid fa-location-dot"></i>
+                </div>
+
+                <h2 id="slide-title" class="text-3xl font-bold mb-4 drop-shadow-md">Hyperlocal</h2>
+                <p id="slide-desc" class="text-slate-200 text-sm leading-relaxed max-w-xs drop-shadow-sm">
+                    Temukan barang dan jasa di sekitarmu. Dukung ekonomi tetangga dan hemat biaya ongkir.
+                </p>
+
+                <!-- Dots Indicator -->
+                <div class="flex gap-2 mt-12 justify-center">
+                    <div class="dot w-3 h-3 rounded-full bg-white transition-all" id="dot-1"></div>
+                    <div class="dot w-3 h-3 rounded-full bg-white/30 transition-all" id="dot-2"></div>
+                    <div class="dot w-3 h-3 rounded-full bg-white/30 transition-all" id="dot-3"></div>
+                    <div class="dot w-3 h-3 rounded-full bg-white/30 transition-all" id="dot-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: CONTENT FORM -->
+        <div class="w-full md:w-7/12 p-10 md:p-16 flex flex-col justify-center relative z-20 bg-white overflow-y-auto">
+            
+            <!-- STEP 1: HYPERLOCAL (ONBOARDING) -->
+            <div id="step-1" class="step-content active">
+                <div class="mb-8">
+                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Langkah 1</span>
+                    <h1 class="text-3xl font-bold text-dark mt-4 mb-2">Kenali Lingkunganmu</h1>
+                    <p class="text-slate-500">SmarLok menggunakan GPS untuk menghubungkan Anda dengan pedagang dalam radius 2 KM.</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 flex items-start gap-4 mb-8 hover:border-primary/30 transition-colors">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 shrink-0"><i class="fa-solid fa-leaf"></i></div>
+                    <div>
+                        <h4 class="font-bold text-dark text-sm">Ramah Lingkungan</h4>
+                        <p class="text-xs text-slate-400 mt-1">Mengurangi jejak karbon logistik pengiriman jarak jauh.</p>
+                    </div>
+                </div>
+                <button onclick="goToStep(2)" class="w-full bg-dark text-white font-bold py-3.5 rounded-xl hover:bg-primary transition flex justify-center items-center gap-2 shadow-lg shadow-dark/20">
+                    Lanjut <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- STEP 2: AI MAGIC (ONBOARDING) -->
+            <div id="step-2" class="step-content">
+                <div class="mb-8">
+                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Langkah 2</span>
+                    <h1 class="text-3xl font-bold text-dark mt-4 mb-2">Kecerdasan Buatan</h1>
+                    <p class="text-slate-500">Kami menyematkan asisten AI untuk mempermudah transaksi jual beli Anda.</p>
+                </div>
+                <div class="space-y-3 mb-8">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3 hover:border-primary/30 transition">
+                        <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-primary shadow-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <span class="text-sm font-bold text-slate-700">Magic Upload (Hapus Background)</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3 hover:border-secondary/30 transition">
+                        <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-secondary shadow-sm"><i class="fa-solid fa-robot"></i></div>
+                        <span class="text-sm font-bold text-slate-700">Auto-Nego Chatbot</span>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="goToStep(1)" class="px-6 py-3.5 rounded-xl border border-slate-200 text-slate-500 font-bold hover:bg-slate-50 transition">Kembali</button>
+                    <button onclick="goToStep(3)" class="flex-1 bg-dark text-white font-bold py-3.5 rounded-xl hover:bg-primary transition shadow-lg shadow-dark/20">Lanjut</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: PILIH PERAN -->
+            <div id="step-3" class="step-content">
+                <div class="mb-6">
+                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Langkah 3</span>
+                    <h1 class="text-3xl font-bold text-dark mt-4 mb-2">Pilih Peran Anda</h1>
+                    <p class="text-slate-500">Anda ingin mendaftar sebagai apa?</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <!-- Card Pembeli -->
+                    <div class="role-card cursor-pointer bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm transition-all duration-300 group text-center h-40 flex flex-col justify-center items-center" onclick="selectRole('buyer', this)">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-xl mb-3 group-hover:scale-110 transition shadow-inner">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <h3 class="font-bold text-dark">Pembeli</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">Cari barang murah</p>
+                    </div>
+                    <!-- Card Penjual -->
+                    <div class="role-card cursor-pointer bg-white p-4 rounded-2xl border-2 border-slate-100 shadow-sm transition-all duration-300 group text-center h-40 flex flex-col justify-center items-center" onclick="selectRole('seller', this)">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-primary text-xl mb-3 group-hover:scale-110 transition shadow-inner">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h3 class="font-bold text-dark">Penjual</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">Jualan pakai AI</p>
+                    </div>
+                </div>
+
+                <input type="hidden" id="selected-role">
+                <div class="flex gap-3">
+                    <button onclick="goToStep(2)" class="px-6 py-3.5 rounded-xl border border-slate-200 text-slate-500 font-bold hover:bg-slate-50 transition">Kembali</button>
+                    <button onclick="goToStep(4)" id="btn-to-regis" class="flex-1 bg-slate-200 text-slate-400 font-bold py-3.5 rounded-xl cursor-not-allowed transition" disabled>Lanjut Daftar</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: FORM REGISTER -->
+            <div id="step-4" class="step-content">
+                <div class="mb-6 text-center">
+                    <h1 class="text-2xl font-bold text-dark">Buat Akun Baru</h1>
+                    <p class="text-sm text-slate-500">Lengkapi data untuk mulai.</p>
+                </div>
+
+                <!-- Form Register -->
+                <form id="register-form" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="reg-firstname" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" placeholder="Nama Depan" required>
+                        <input type="text" id="reg-lastname" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" placeholder="Nama Belakang" required>
+                    </div>
+                    
+                    <input type="email" id="reg-email" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" placeholder="Email" required>
+                    
+                    <input type="text" id="reg-phone" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" placeholder="Nomor HP (08xx...)" required>
+                    
+                    <input type="password" id="reg-password" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition" placeholder="Password (Min. 8 Karakter)" required>
+                    
+                    <div class="flex items-start gap-2 pt-1">
+                        <input type="checkbox" id="terms" class="mt-1 w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary" required>
+                        <label for="terms" class="text-[10px] text-slate-500 leading-tight">Saya setuju dengan <a href="#" class="text-primary font-bold hover:underline">Syarat & Ketentuan</a>.</label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-xl shadow-lg shadow-primary/30 hover:bg-primaryDark hover:-translate-y-0.5 transition-all mt-2 flex justify-center items-center gap-2">
+                        <span>Daftar Sekarang</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </button>
+                </form>
+                <button onclick="goToStep(3)" class="w-full mt-4 text-xs text-slate-400 hover:text-dark font-medium transition">Kembali pilih peran</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- UI & 3D LOGIC (STANDARD SCRIPT) -->
+    <script>
+        // --- 3D ANIMATION LOGIC (THREE.JS) ---
+        const init3D = () => {
+            const container = document.getElementById('canvas-container');
+            if(!container) return;
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(width, height);
+            container.appendChild(renderer.domElement);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            const geometry = new THREE.IcosahedronGeometry(2.2, 1);
+            const material = new THREE.MeshBasicMaterial({ color: 0x8B5CF6, wireframe: true, transparent: true, opacity: 0.15 });
+            const outerSphere = new THREE.Mesh(geometry, material);
+            group.add(outerSphere);
+
+            const innerGeo = new THREE.IcosahedronGeometry(1.2, 0);
+            const innerMat = new THREE.MeshNormalMaterial({ wireframe: false }); 
+            const innerSphere = new THREE.Mesh(innerGeo, innerMat);
+            group.add(innerSphere);
+
+            const ringGeo = new THREE.TorusGeometry(3, 0.05, 16, 100);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x34D399, transparent: true, opacity: 0.3 });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            group.add(ring);
+
+            camera.position.z = 5;
+
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                outerSphere.rotation.y += 0.002; outerSphere.rotation.x += 0.001;
+                innerSphere.rotation.y -= 0.005; innerSphere.rotation.x -= 0.005;
+                ring.rotation.z += 0.005; ring.rotation.x = (Math.PI / 2) + (mouseY * 0.2);
+                group.rotation.y = mouseX * 0.2; group.rotation.x = mouseY * 0.2;
+                renderer.render(scene, camera);
+            };
+            animate();
+
+            window.addEventListener('resize', () => {
+                const newWidth = container.clientWidth;
+                const newHeight = container.clientHeight;
+                camera.aspect = newWidth / newHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(newWidth, newHeight);
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', init3D);
+
+        // --- ONBOARDING LOGIC ---
+        const slideData = [
+            { icon: "fa-location-dot", title: "Hyperlocal", desc: "Temukan barang dan jasa di sekitarmu. Dukung ekonomi tetangga dan hemat biaya ongkir." },
+            { icon: "fa-wand-magic-sparkles", title: "Teknologi AI", desc: "Upload produk dalam hitungan detik dan biarkan AI yang menangani negosiasi harga." },
+            { icon: "fa-users", title: "Pilih Peran", desc: "Apakah Anda ingin mencari barang murah atau mulai bisnis digital?" },
+            { icon: "fa-user-check", title: "Bergabung", desc: "Langkah terakhir! Isi data diri Anda untuk menjadi bagian dari revolusi pasar lokal." }
+        ];
+
+        window.goToStep = function(step) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            
+            const data = slideData[step - 1];
+            const iconEl = document.querySelector('#slide-icon i');
+            
+            iconEl.className = `fa-solid ${data.icon}`;
+            document.getElementById('slide-title').innerText = data.title;
+            document.getElementById('slide-desc').innerText = data.desc;
+
+            document.querySelectorAll('.dot').forEach((dot, idx) => {
+                if (idx === step - 1) {
+                    dot.classList.remove('bg-white/30');
+                    dot.classList.add('bg-white', 'w-8'); 
+                } else {
+                    dot.classList.add('bg-white/30');
+                    dot.classList.remove('bg-white', 'w-8');
+                }
+            });
+        }
+
+        window.selectRole = function(role, card) {
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            document.getElementById('selected-role').value = role;
+            
+            const btn = document.getElementById('btn-to-regis');
+            btn.disabled = false;
+            btn.classList.remove('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+            btn.classList.add('bg-primary', 'text-white', 'shadow-lg', 'hover:bg-primaryDark');
+            btn.innerText = "Lanjut Daftar (" + (role === 'buyer' ? 'Pembeli' : 'Penjual') + ")";
+        }
+    </script>
+
+    <!-- FIREBASE AUTHENTICATION & FIRESTORE LOGIC (EMBEDDED) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // 1. CONFIGURATION (Embedded agar jalan di local/deploy tanpa masalah path)
+        const firebaseConfig = {
+          apiKey: "AIzaSyBVfj5GX7hnAhumn7SpmL8a9m_mc1y5_Yo",
+          authDomain: "smarlok.firebaseapp.com",
+          projectId: "smarlok",
+          storageBucket: "smarlok.firebasestorage.app",
+          messagingSenderId: "939693884958",
+          appId: "1:939693884958:web:1ceb3634a30b32f6e7d00f"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const registerForm = document.getElementById('register-form');
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            // Loading State
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memproses...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            // Ambil Data
+            const firstName = document.getElementById('reg-firstname').value;
+            const lastName = document.getElementById('reg-lastname').value;
+            const email = document.getElementById('reg-email').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+            const role = document.getElementById('selected-role').value || 'buyer';
+
+            try {
+                // 1. Buat User di Authentication
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // 2. Simpan Detail User di Firestore
+                await setDoc(doc(db, "users", user.uid), {
+                    name: `${firstName} ${lastName}`,
+                    email: email,
+                    phone: phone,
+                    role: role,
+                    createdAt: new Date().toISOString()
+                });
+
+                alert(`Registrasi Berhasil! Silakan login dengan akun baru Anda.`);
+                
+                // Redirect ke Login (bukan langsung ke halaman utama)
+                window.location.href = 'login.html';
+
+            } catch (err) {
+                console.error("Registration Error:", err);
+                let msg = "Gagal mendaftar.";
+                if(err.code === 'auth/email-already-in-use') msg = "Email sudah terdaftar.";
+                else if(err.code === 'auth/weak-password') msg = "Password terlalu lemah (min 6 karakter).";
+                
+                alert('Error: ' + msg);
+                
+                // Reset Tombol
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        });
+    </script>
+</body>
+</html>

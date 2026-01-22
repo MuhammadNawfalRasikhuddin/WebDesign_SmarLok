@@ -1,0 +1,740 @@
+<!-- @ts-nocheck -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Center | SmarLok</title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png?v=2">
+    
+    <!-- Libraries Terpercaya -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Konfigurasi Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6',
+                        primaryDark: '#7C3AED',
+                        secondary: '#34D399',
+                        dark: '#0F172A',
+                        light: '#F8FAFC',
+                        surface: '#FFFFFF'
+                    },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'pulse-glow': 'pulseGlow 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { from: { opacity: 0 }, to: { opacity: 1 } },
+                        slideUp: { from: { opacity: 0, transform: 'translateY(30px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.5', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.05)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS untuk Estetika dan Responsivitas -->
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; overflow: hidden; color: #1e293b; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8B5CF6; }
+
+        .view-section { display: none; height: 100%; }
+        .view-section.active { display: block; }
+
+        /* Sidebar Navigasi */
+        .nav-item { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-right: 3px solid transparent; position: relative; z-index: 10; cursor: pointer; }
+        .nav-item:hover { background-color: rgba(139, 92, 246, 0.05); color: #8B5CF6; transform: translateX(4px); }
+        .nav-item.active { background: linear-gradient(90deg, rgba(139, 92, 246, 0.08) 0%, rgba(255, 255, 255, 0) 100%); color: #8B5CF6; border-right-color: #8B5CF6; font-weight: 700; }
+
+        /* Premium Glassmorphism Cards */
+        .premium-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04);
+            transition: all 0.4s ease;
+        }
+
+        /* Redesign: Dashboard Stat Cards with Gradients */
+        .stat-card-gradient-purple { background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%); color: white; border: none; }
+        .stat-card-gradient-emerald { background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; border: none; }
+        .stat-card-gradient-amber { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: white; border: none; }
+
+        .stat-card-shadow { box-shadow: 0 20px 40px -10px rgba(139, 92, 246, 0.3); }
+
+        /* 3D Background Canvas */
+        #canvas-container-3d { position: absolute; top: 0; left: 0; width: 100%; height: 500px; pointer-events: none; z-index: 0; mask-image: linear-gradient(to bottom, black 50%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%); }
+
+        /* Toggle Button */
+        .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #e2e8f0; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #34D399; }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* AI Text Glow */
+        .text-ai-gradient {
+            background: linear-gradient(90deg, #8B5CF6, #EC4899, #34D399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: textFlow 4s linear infinite;
+        }
+        @keyframes textFlow { to { background-position: 200% center; } }
+
+        /* Loading View */
+        #auth-loading { position: fixed; inset: 0; z-index: 9999; display: flex; justify-content: center; align-items: center; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); }
+        
+        /* Settings Tab UI */
+        .settings-content { display: none; }
+        .settings-content.active { display: block; animation: fade-in 0.3s ease-out forwards; }
+        .settings-menu-item.active { color: #8B5CF6; font-weight: 700; background-color: #F3F4F6; border-left: 3px solid #8B5CF6; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .order-tab.active { background-color: #8B5CF6; color: white; border-color: #8B5CF6; }
+
+        /* Responsive Chart Container */
+        .chart-responsive-wrapper { position: relative; height: 280px; width: 100%; margin-top: 1rem; }
+        @media (min-width: 768px) { .chart-responsive-wrapper { height: 420px; } }
+
+        /* Dual Upload Cards */
+        .upload-choice-card { border: 2px dashed #e2e8f0; transition: all 0.3s ease; }
+        .upload-choice-card:hover { border-color: #8B5CF6; background-color: #F5F3FF; transform: translateY(-4px); }
+    </style>
+</head>
+<body class="flex h-screen bg-[#FDFDFF] text-slate-700">
+
+    <!-- SCREEN LOADING SAAT MULAI -->
+    <div id="auth-loading">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+            <h2 class="text-xl font-bold text-slate-800 tracking-tight">Menyiapkan Dashboard Anda...</h2>
+            <p class="text-slate-400 text-sm mt-2">Sinkronisasi data real-time SmarLok</p>
+        </div>
+    </div>
+
+    <!-- OVERLAY SIDEBAR MOBILE -->
+    <div id="mobile-sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 z-40 hidden md:hidden bg-black/50 backdrop-blur-sm transition-opacity"></div>
+
+    <!-- SIDEBAR UTAMA -->
+    <aside id="main-sidebar" class="w-64 bg-white border-r border-slate-100 flex flex-col z-50 fixed md:relative h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 shadow-[4px_0_24px_rgba(0,0,0,0.02)] overflow-hidden">
+        <!-- ANIMASI BACKGROUND SIDEBAR -->
+        <canvas id="sidebar-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-40"></canvas>
+
+        <div class="h-20 flex items-center px-8 border-b border-slate-50 relative z-10">
+            <img src="assets/images/logo.png" class="w-8 h-8 object-contain mr-3" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081559.png'">
+            <div>
+                <h1 class="text-xl font-black text-slate-800 tracking-tighter leading-none">SmarLok</h1>
+                <span class="text-[9px] text-primary font-black uppercase tracking-[0.2em]">Seller Center</span>
+            </div>
+        </div>
+        
+        <nav class="flex-1 px-4 py-8 space-y-1 overflow-y-auto relative z-10">
+            <p class="px-5 text-[10px] font-black text-slate-300 uppercase tracking-widest mb-4">Manajemen Toko</p>
+            <button onclick="switchView('dashboard')" class="nav-item active w-full flex items-center px-5 py-3.5 rounded-2xl text-slate-500">
+                <i class="fa-solid fa-house-chimney-window w-6 text-center text-lg"></i> <span class="ml-3 font-bold text-sm">Dashboard</span>
+            </button>
+            <button onclick="switchView('products')" class="nav-item w-full flex items-center px-5 py-3.5 rounded-2xl text-slate-500">
+                <i class="fa-solid fa-cubes-stacked w-6 text-center text-lg"></i> <span class="ml-3 font-bold text-sm">Produk Saya</span>
+            </button>
+            <button onclick="switchView('orders')" class="nav-item w-full flex items-center px-5 py-3.5 rounded-2xl text-slate-500 justify-between">
+                <div class="flex items-center"><i class="fa-solid fa-receipt w-6 text-center text-lg"></i> <span class="ml-3 font-bold text-sm">Pesanan</span></div>
+                <span id="order-badge" class="bg-red-500 text-white text-[9px] px-2 py-0.5 rounded-full font-black shadow-lg shadow-red-200 hidden">0</span>
+            </button>
+            
+            <p class="px-5 text-[10px] font-black text-slate-300 uppercase tracking-widest mt-10 mb-4">Kecerdasan AI</p>
+            <button onclick="switchView('ai-tools')" class="nav-item w-full flex items-center px-5 py-3.5 rounded-2xl text-slate-500">
+                <i class="fa-solid fa-wand-magic-sparkles w-6 text-primary text-center text-lg"></i> <span class="ml-3 text-primary font-black text-sm">Fitur Pintar</span>
+            </button>
+            <button onclick="switchView('finance')" class="nav-item w-full flex items-center px-5 py-3.5 rounded-2xl text-slate-500">
+                <i class="fa-solid fa-chart-line w-6 text-center text-lg"></i> <span class="ml-3 font-bold text-sm">Keuangan</span>
+            </button>
+
+            <p class="px-5 text-[10px] font-black text-slate-300 uppercase tracking-widest mt-10 mb-4">Pengaturan</p>
+            <button onclick="switchView('settings')" class="nav-item w-full flex items-center px-5 py-3.5 rounded-2xl text-slate-500">
+                <i class="fa-solid fa-sliders w-6 text-center text-lg"></i> <span class="ml-3 font-bold text-sm">Profil Toko</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-50 relative z-10">
+            <!-- UPDATED: Menambahkan onclick="logout()" agar berfungsi stabil -->
+            <button onclick="logout()" class="flex items-center justify-center gap-3 px-5 py-3 text-red-500 bg-red-50 hover:bg-red-500 hover:text-white rounded-2xl transition-all duration-300 w-full font-black text-xs uppercase tracking-widest">
+                <i class="fa-solid fa-power-off"></i> Keluar Sesi
+            </button>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+        
+        <!-- HEADER ATAS -->
+        <header class="h-20 bg-white/40 backdrop-blur-xl border-b border-slate-100 flex items-center justify-between px-6 md:px-10 sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-500 hover:text-primary transition-transform active:scale-95 p-2 rounded-xl hover:bg-white shadow-sm">
+                    <i class="fa-solid fa-bars-staggered text-xl"></i>
+                </button>
+                <h2 class="text-xl font-black text-slate-800 hidden md:block tracking-tight" id="page-title">Beranda</h2>
+            </div>
+            
+            <div class="flex items-center gap-4 md:gap-8">
+                <div class="hidden lg:flex items-center gap-3 bg-white/80 border border-slate-100 px-4 py-2 rounded-2xl shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sistem Terhubung</span>
+                </div>
+
+                <div class="flex items-center gap-3 md:gap-5 border-l border-slate-100 pl-4 md:pl-8">
+                    <button class="relative text-slate-400 hover:text-primary transition-colors p-2 hover:bg-white rounded-xl shadow-sm group">
+                        <i class="fa-regular fa-bell text-xl group-hover:rotate-12 transition-transform"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="flex items-center gap-3 md:gap-4 cursor-pointer group" onclick="switchView('settings')">
+                        <div class="text-right hidden sm:block">
+                            <p id="header-store-name" class="text-sm font-black text-slate-800 group-hover:text-primary transition-colors">Nama Toko...</p>
+                            <p id="header-store-status" class="text-[9px] text-green-500 font-black uppercase tracking-tighter">● Online</p>
+                        </div>
+                        <div class="relative">
+                            <img id="header-store-logo" src="https://ui-avatars.com/api/?name=Seller&background=34D399&color=fff" class="w-10 h-10 md:w-11 md:h-11 rounded-2xl border-2 border-white shadow-xl object-cover transform group-hover:scale-105 transition-transform bg-slate-200">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- AREA SCROLL KONTEN -->
+        <div class="flex-1 overflow-y-auto p-5 md:p-10 relative scroll-smooth" id="main-scroll">
+            <div id="canvas-container-3d"></div>
+
+            <!-- 1. VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view-section active relative z-10">
+                <div class="mb-8 md:mb-12 gsap-fade-in">
+                    <h2 class="text-3xl md:text-4xl font-black text-slate-800 tracking-tighter leading-tight">Beranda Penjual</h2>
+                    <p class="text-slate-400 font-medium mt-2 text-sm md:text-base">Wujudkan performa toko terbaik Anda hari ini.</p>
+                </div>
+                
+                <!-- STATISTIK BERWARNA -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-8 md:mb-12">
+                    <div class="stat-card-gradient-purple p-7 md:p-8 rounded-[2.2rem] md:rounded-[2.8rem] relative overflow-hidden group stat-card-shadow transition-all duration-500 hover:-translate-y-2">
+                        <div class="absolute right-[-10px] top-[-10px] p-6 opacity-20 transform rotate-12 group-hover:scale-125 transition duration-700"><i class="fa-solid fa-box text-7xl md:text-8xl text-white"></i></div>
+                        <p class="text-[11px] font-black text-white/70 uppercase tracking-[0.2em] mb-2 relative z-10">Stok Produk</p>
+                        <h3 id="stat-total-products" class="text-4xl md:text-5xl font-black text-white tracking-tighter relative z-10">0</h3>
+                        <div class="mt-5 flex items-center gap-2 relative z-10">
+                            <span class="text-[10px] font-bold bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/10 uppercase tracking-widest">Barang Aktif</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card-gradient-emerald p-7 md:p-8 rounded-[2.2rem] md:rounded-[2.8rem] relative overflow-hidden group shadow-xl shadow-emerald-500/20 transition-all duration-500 hover:-translate-y-2">
+                        <div class="absolute right-[-10px] top-[-10px] p-6 opacity-20 transform rotate-12 group-hover:scale-125 transition duration-700"><i class="fa-solid fa-money-bill-trend-up text-7xl md:text-8xl text-white"></i></div>
+                        <p class="text-[11px] font-black text-white/70 uppercase tracking-[0.2em] mb-2 relative z-10">Penjualan Bulan Ini</p>
+                        <h3 id="stat-total-sales" class="text-4xl md:text-5xl font-black text-white tracking-tighter relative z-10">Rp 0</h3>
+                        <div class="mt-5 flex items-center gap-2 relative z-10">
+                            <span class="text-[10px] font-bold bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/10 uppercase tracking-widest">Real-time Data</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card-gradient-amber p-7 md:p-8 rounded-[2.2rem] md:rounded-[2.8rem] relative overflow-hidden group shadow-xl shadow-amber-500/20 transition-all duration-500 hover:-translate-y-2">
+                        <div class="absolute right-[-10px] top-[-10px] p-6 opacity-20 transform rotate-12 group-hover:scale-125 transition duration-700"><i class="fa-solid fa-ranking-star text-7xl md:text-8xl text-white"></i></div>
+                        <p class="text-[11px] font-black text-white/70 uppercase tracking-[0.2em] mb-2 relative z-10">Rating Kepuasan</p>
+                        <h3 class="text-4xl md:text-5xl font-black text-white tracking-tighter relative z-10">4.9</h3>
+                        <div class="mt-5 flex items-center gap-1 relative z-10 text-white/90">
+                            <i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRAFIK PENJUALAN MODERN -->
+                <div class="premium-card p-6 md:p-12 rounded-[2.5rem] md:rounded-[3.5rem] gsap-fade-in relative mb-10 overflow-hidden shadow-2xl shadow-slate-100 border-none">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
+                        <div class="relative z-10">
+                            <h3 class="font-black text-slate-800 text-2xl tracking-tight leading-none">Statistik Trafik Toko</h3>
+                            <p class="text-xs text-slate-400 font-bold uppercase tracking-[0.15em] mt-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> Analisis Kunjungan Pembeli
+                            </p>
+                        </div>
+                        <div class="flex bg-slate-100 p-1.5 rounded-2xl relative z-10 w-full md:w-auto">
+                            <button class="flex-1 md:flex-none px-6 py-2.5 text-[10px] font-black text-white bg-primary rounded-[1.2rem] shadow-xl shadow-primary/20 uppercase tracking-widest transition-all">Mingguan</button>
+                            <button class="flex-1 md:flex-none px-6 py-2.5 text-[10px] font-black text-slate-400 rounded-[1.2rem] hover:text-slate-600 transition-all uppercase tracking-widest">Bulanan</button>
+                        </div>
+                    </div>
+                    <div class="chart-responsive-wrapper">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. VIEW: PRODUK SAYA -->
+            <div id="view-products" class="view-section">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+                    <h2 class="text-3xl font-black text-slate-800 tracking-tight">Katalog Produk</h2>
+                    <button onclick="openAddProductModal()" class="w-full md:w-auto bg-primary text-white px-10 py-4 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] shadow-2xl shadow-primary/30 transform hover:-translate-y-1 transition-all">Tambah Barang Baru</button>
+                </div>
+                <div class="bg-white rounded-[2.5rem] md:rounded-[3.5rem] border border-slate-100 shadow-sm overflow-hidden overflow-x-auto">
+                    <table class="w-full text-left text-sm min-w-[700px]">
+                        <thead class="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
+                            <tr>
+                                <th class="p-8 pl-12">Produk</th>
+                                <th class="p-8">Harga Jual</th>
+                                <th class="p-8">Kategori</th>
+                                <th class="p-8 pr-12 text-right">Opsi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50" id="product-list-body">
+                            <tr><td colspan="4" class="p-10 text-center text-slate-300 italic">Sedang menyinkronkan katalog...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. VIEW: PESANAN MASUK -->
+            <div id="view-orders" class="view-section">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+                    <h2 class="text-3xl font-black text-slate-800 tracking-tight leading-none">Pantau Pesanan</h2>
+                    <button onclick="simulateOrder()" class="w-full md:w-auto bg-emerald-500 text-white px-8 py-3.5 rounded-2xl font-black text-[10px] shadow-xl hover:bg-emerald-600 transition uppercase tracking-widest flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Simulasi Order
+                    </button>
+                </div>
+                <div class="flex gap-4 mb-10 overflow-x-auto no-scrollbar pb-3" id="order-filters">
+                    <button onclick="filterOrders('Perlu Dikirim')" id="tab-dikirim" class="order-tab active px-8 py-3.5 bg-white border border-slate-200 text-slate-500 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap">Perlu Dikirim</button>
+                    <button onclick="filterOrders('Dikirim')" id="tab-sedang-dikirim" class="order-tab px-8 py-3.5 bg-white border border-slate-200 text-slate-500 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap">Dalam Pengiriman</button>
+                    <button onclick="filterOrders('Selesai')" id="tab-selesai" class="order-tab px-8 py-3.5 bg-white border border-slate-200 text-slate-500 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap">Selesai</button>
+                </div>
+                <div id="orders-container" class="space-y-8 pb-32">
+                    <!-- Isi Pesanan -->
+                </div>
+            </div>
+
+            <!-- 4. VIEW: AI TOOLS -->
+            <div id="view-ai-tools" class="view-section">
+                <div class="text-center max-w-3xl mx-auto mb-16 gsap-fade-in relative z-10">
+                    <span class="bg-gradient-to-r from-primary/10 to-secondary/10 text-primary border border-primary/20 px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.2em] shadow-sm mb-6 inline-block">SmarLok Smart Engine</span>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 mt-2 mb-4 tracking-tighter leading-tight">Otomatisasi Bisnis Anda</h2>
+                    <p class="text-slate-500 font-medium px-4">Hemat waktu operasional dengan bantuan teknologi kecerdasan buatan.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 relative z-10 px-2">
+                    <!-- Bot Nego -->
+                    <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl p-8 md:p-10 tilt-card">
+                        <div class="flex justify-between items-start mb-8">
+                            <div><h3 class="font-bold text-slate-800 text-xl">Auto-Nego Chatbot</h3><p class="text-sm text-slate-400 mt-1">Negosiasi harga otomatis dengan pembeli.</p></div>
+                            <div class="p-4 bg-green-100 rounded-[1.2rem] text-green-600"><i class="fa-solid fa-robot text-3xl"></i></div>
+                        </div>
+                        <div class="space-y-8">
+                            <div class="flex justify-between items-center p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100 shadow-inner">
+                                <span class="text-sm font-bold text-slate-700">Status Bot</span>
+                                <label class="switch"><input type="checkbox" id="nego-toggle"><span class="slider"></span></label>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Batas Penurunan Harga Terendah (%)</label>
+                                <input type="number" id="nego-limit" value="15" class="w-full p-5 mt-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-black text-slate-800 outline-none focus:border-primary transition-all">
+                            </div>
+                            <button onclick="saveAutoNego()" class="w-full bg-dark text-white h-16 rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.2em] hover:bg-primary transition-all shadow-2xl shadow-dark/20 flex items-center justify-center gap-3 transform active:scale-95">
+                                <i class="fa-solid fa-robot"></i> Simpan Konfigurasi Bot
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI Ad Creator -->
+                    <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl p-8 md:p-10 relative overflow-hidden">
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-start mb-8">
+                                <div><h3 class="font-bold text-slate-800 text-xl">Instant Ads Magic</h3><p class="text-sm text-slate-400 mt-1">Buat poster promosi profesional dalam sekejap.</p></div>
+                                <div class="p-4 bg-purple-100 rounded-[1.2rem] text-purple-600"><i class="fa-solid fa-wand-magic-sparkles text-3xl"></i></div>
+                            </div>
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Pilih Produk Untuk Diiklankan</label>
+                                    <select id="ad-product-select" class="w-full p-5 mt-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-black text-slate-800 outline-none focus:border-primary transition-all text-sm">
+                                        <option value="">-- Muat Produk... --</option>
+                                    </select>
+                                </div>
+                                <button onclick="generateAd()" class="w-full bg-gradient-to-r from-primary via-indigo-500 to-purple-600 text-white h-16 rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.2em] shadow-2xl shadow-primary/40 hover:opacity-90 hover:scale-[1.02] transition-all flex items-center justify-center gap-3 transform active:scale-95">
+                                    <i class="fa-solid fa-bolt"></i> Generate Iklan Premium
+                                </button>
+                            </div>
+                        </div>
+                        <div id="ad-result-container" class="mt-8 hidden animate-fade-in relative z-10">
+                            <div class="border-t border-slate-100 pt-8">
+                                <p class="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest mb-6">Pratinjau Hasil AI</p>
+                                <div id="ad-preview-card" class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-3xl p-8 text-white text-center shadow-2xl relative overflow-hidden transform hover:scale-[1.03] transition duration-700"></div>
+                                <button onclick="downloadAd()" class="w-full mt-6 border-2 border-slate-200 text-slate-500 h-14 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all flex items-center justify-center gap-3">
+                                    <i class="fa-solid fa-download"></i> Simpan ke Galeri
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. VIEW: FINANCE -->
+            <div id="view-finance" class="view-section">
+                <h2 class="text-3xl font-black text-slate-800 mb-10 tracking-tight">Pusat Keuangan</h2>
+                <div class="premium-card p-10 md:p-14 rounded-[3rem] md:rounded-[4.5rem] max-w-xl relative overflow-hidden bg-white shadow-2xl border-none">
+                    <div class="absolute right-0 top-0 p-10 opacity-5"><i class="fa-solid fa-wallet text-[10rem]"></i></div>
+                    <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6">Saldo Tersedia Untuk Dicairkan</p>
+                    <p class="text-6xl md:text-7xl font-black text-slate-800 tracking-tighter mb-12">Rp 0</p>
+                    <button class="w-full bg-slate-900 text-white py-6 rounded-[1.8rem] md:rounded-[2.2rem] font-black text-xs uppercase tracking-widest shadow-2xl shadow-slate-300 hover:bg-black transition-all">Tarik Dana Ke Rekening</button>
+                    <p class="text-center text-[10px] text-slate-400 mt-6 font-bold uppercase tracking-widest">Proses Pencairan 1x24 Jam</p>
+                </div>
+            </div>
+
+            <!-- 6. VIEW: SETTINGS -->
+            <div id="view-settings" class="view-section h-full">
+                <div class="flex flex-col lg:flex-row gap-8 h-full pb-20">
+                    <div class="w-full lg:w-1/4 bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden h-fit">
+                        <div class="p-7 border-b border-slate-50 flex items-center gap-4 bg-slate-50/50">
+                            <img id="settings-side-logo" src="https://ui-avatars.com/api/?name=Seller&background=34D399&color=fff" class="w-14 h-14 rounded-3xl border-2 border-white shadow-xl object-cover bg-slate-200">
+                            <div class="overflow-hidden">
+                                <h4 id="settings-side-name" class="font-black text-slate-800 truncate leading-tight">Toko Anda</h4>
+                                <p class="text-[9px] text-green-500 font-black uppercase tracking-widest mt-1 italic">Verified Partner</p>
+                            </div>
+                        </div>
+                        <div class="py-4 px-3">
+                            <h5 class="px-4 py-2 text-[10px] font-black text-slate-300 uppercase tracking-widest">Navigasi Profil</h5>
+                            <button onclick="switchSettingsTab('profile')" class="settings-menu-item active w-full text-left px-5 py-3.5 rounded-2xl text-sm text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-3"><i class="fa-solid fa-shop text-xs"></i> Profil Bisnis</button>
+                            <button onclick="switchSettingsTab('bank')" class="settings-menu-item w-full text-left px-5 py-3.5 rounded-2xl text-sm text-slate-600 hover:bg-slate-50 transition-all flex items-center gap-3"><i class="fa-solid fa-building-columns text-xs"></i> Data Perbankan</button>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-3/4 bg-white rounded-[2.5rem] md:rounded-[3.5rem] border border-slate-100 shadow-sm p-8 md:p-12 h-fit min-h-[600px] relative">
+                        <div id="setting-profile" class="settings-content active">
+                            <div class="border-b border-slate-50 pb-6 mb-10">
+                                <h3 class="text-2xl font-black text-slate-800 tracking-tight">Detail Operasional Bisnis</h3>
+                                <p class="text-sm text-slate-400 mt-1">Konfigurasi bagaimana toko Anda terlihat oleh pelanggan.</p>
+                            </div>
+                            <div class="flex flex-col-reverse md:flex-row gap-12">
+                                <div class="flex-1 space-y-10">
+                                    <div class="flex flex-col gap-3">
+                                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Nama Toko / Bisnis</label>
+                                        <input type="text" id="input-store-name" value="Toko Saya" class="w-full px-6 py-4 bg-slate-50 border-2 border-slate-100 rounded-[1.5rem] text-sm font-black focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all shadow-sm">
+                                    </div>
+                                    <div class="p-7 bg-slate-50 rounded-[2.5rem] border border-slate-100 flex items-center justify-between shadow-inner">
+                                        <div>
+                                            <p class="text-sm font-black text-slate-800 uppercase tracking-tighter">Status Toko</p>
+                                            <p id="status-desc" class="text-[11px] text-green-600 font-black mt-1 uppercase tracking-widest">Buka (Siap Melayani)</p>
+                                        </div>
+                                        <label class="switch"><input type="checkbox" id="store-toggle-checkbox" checked onchange="handleStoreToggle(this)"><span class="slider"></span></label>
+                                    </div>
+                                    <button onclick="saveStoreProfile()" class="w-full md:w-auto bg-primary text-white h-14 px-12 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-2xl shadow-primary/20 hover:bg-primaryDark transition-all transform hover:-translate-y-1 active:scale-95">Simpan Perubahan</button>
+                                </div>
+                                <div class="w-full md:w-1/3 flex flex-col items-center pt-4">
+                                    <div class="relative group cursor-pointer" onclick="document.getElementById('upload-logo').click()">
+                                        <img id="settings-logo-preview" src="https://ui-avatars.com/api/?name=Seller&background=34D399&color=fff" class="w-48 h-48 rounded-[4.5rem] object-cover border-8 border-slate-50 shadow-2xl group-hover:brightness-75 transition-all duration-700 bg-slate-200">
+                                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera text-white text-5xl"></i></div>
+                                    </div>
+                                    <input type="file" id="upload-logo" accept="image/*" class="hidden" onchange="handleLogoUpload(this)">
+                                    <p class="mt-8 text-[10px] font-black text-slate-400 text-center uppercase tracking-widest leading-relaxed">Ganti Identitas Visual</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL TAMBAH PRODUK -->
+    <div id="add-product-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[3rem] md:rounded-[4rem] w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl p-10 md:p-14 relative animate-slide-up border border-white/20">
+            <button onclick="closeModal()" class="absolute top-8 right-10 text-slate-300 hover:text-red-500 transition-colors p-2 rounded-full hover:bg-slate-50"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h3 class="text-3xl md:text-4xl font-black mb-10 text-slate-800 tracking-tighter leading-none">Upload Barang</h3>
+            
+            <div id="upload-choices" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-12">
+                <div onclick="triggerManualUpload()" class="upload-choice-card rounded-[3rem] p-10 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/50">
+                    <div class="w-20 h-20 bg-white rounded-[2rem] flex items-center justify-center mb-5 text-slate-400 text-3xl shadow-sm border border-slate-100"><i class="fa-solid fa-folder-plus"></i></div>
+                    <h4 class="font-black text-slate-800 uppercase text-[11px] tracking-[0.2em]">Upload Manual</h4>
+                </div>
+                <div onclick="triggerMagicUpload()" class="upload-choice-card border-primary/10 bg-primary/5 rounded-[3rem] p-10 flex flex-col items-center justify-center text-center cursor-pointer group">
+                    <div class="w-20 h-20 bg-white rounded-[2rem] flex items-center justify-center mb-5 shadow-2xl text-primary text-3xl group-hover:scale-110 transition duration-700 border border-primary/5"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <h4 class="font-black text-primary uppercase text-[11px] tracking-[0.2em]">Magic AI Scan</h4>
+                </div>
+            </div>
+
+            <div id="upload-preview-container" class="hidden relative mb-12 h-80 rounded-[3.5rem] overflow-hidden bg-slate-50 border-2 border-slate-100 flex items-center justify-center shadow-inner">
+                <img id="img-preview" src="" class="w-full h-full object-contain">
+                <div id="scan-animation" class="absolute inset-0 hidden z-20 bg-gradient-to-b from-primary/0 via-primary/30 to-primary/0 animate-pulse"></div>
+                <button onclick="resetUpload()" class="absolute top-6 right-6 bg-white/90 backdrop-blur px-5 py-2.5 rounded-[1.2rem] text-red-500 hover:bg-white shadow-xl transition-all font-black text-[10px] uppercase tracking-widest flex items-center gap-2"><i class="fa-solid fa-trash-can"></i> Hapus Foto</button>
+            </div>
+
+            <input type="file" id="manual-file-input" accept="image/*" class="hidden" onchange="handleManualFile(this)">
+
+            <div class="grid grid-cols-2 gap-6 md:gap-10 mb-12">
+                <div class="col-span-2">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 block">Nama Produk</label>
+                    <input type="text" id="inp-name" placeholder="Contoh: Kamera Sony A7 III..." class="w-full p-5 mt-3 bg-slate-50 border border-slate-200 rounded-[1.8rem] outline-none focus:border-primary font-black text-sm transition-all">
+                </div>
+                <div class="col-span-2 md:col-span-1">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 block">Harga Jual (Rp)</label>
+                    <input type="number" id="inp-price" placeholder="0" class="w-full p-5 mt-3 bg-slate-50 border border-slate-200 rounded-[1.8rem] outline-none focus:border-primary font-black text-sm transition-all">
+                </div>
+                <div class="col-span-2 md:col-span-1">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 block">Kategori</label>
+                    <select id="inp-category" class="w-full p-5 mt-3 bg-slate-50 border border-slate-200 rounded-[1.8rem] outline-none focus:border-primary font-black text-sm appearance-none cursor-pointer">
+                        <option value="Elektronik">Elektronik</option><option value="Fashion">Fashion</option><option value="Makanan">Makanan</option><option value="Jasa">Jasa</option><option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-end gap-5">
+                <button onclick="closeModal()" class="w-full md:w-auto h-14 px-10 rounded-[1.5rem] font-black text-slate-400 text-[11px] uppercase tracking-widest transition-colors hover:text-slate-600">Batalkan</button>
+                <button id="btn-save-product" class="w-full md:w-auto h-14 px-16 rounded-[1.5rem] bg-primary text-white font-black uppercase text-[11px] tracking-[0.2em] shadow-2xl shadow-primary/30 hover:bg-primaryDark transition-all transform active:scale-95">Simpan Katalog</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT UTAMA -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, onSnapshot, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBVfj5GX7hnAhumn7SpmL8a9m_mc1y5_Yo",
+          authDomain: "smarlok.firebaseapp.com",
+          projectId: "smarlok",
+          storageBucket: "smarlok.firebasestorage.app",
+          messagingSenderId: "939693884958",
+          appId: "1:939693884958:web:1ceb3634a30b32f6e7d00f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null, currentImageURL = "", globalProductList = [], currentOrderFilter = 'Perlu Dikirim';
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                const docSnap = await getDoc(doc(db, "users", user.uid));
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const shopName = data.name || user.email;
+                    document.getElementById('header-store-name').innerText = shopName;
+                    document.getElementById('settings-side-name').innerText = shopName;
+                    document.getElementById('input-store-name').value = shopName;
+                    const avatarUrl = data.avatar || `https://ui-avatars.com/api/?name=${shopName}&background=34D399&color=fff`;
+                    document.getElementById('header-store-logo').src = avatarUrl;
+                    document.getElementById('settings-side-logo').src = avatarUrl;
+                    document.getElementById('settings-logo-preview').src = avatarUrl;
+                    document.getElementById('auth-loading').style.display = 'none';
+                    loadMyProducts(); loadMyOrders();
+                } else { document.getElementById('auth-loading').style.display = 'none'; loadMyProducts(); loadMyOrders(); }
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function loadMyProducts() {
+            if (!currentUser) return;
+            const q = query(collection(db, "products"), where("sellerId", "==", currentUser.uid));
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('product-list-body');
+                const adSelect = document.getElementById('ad-product-select');
+                document.getElementById('stat-total-products').innerText = snapshot.size;
+                adSelect.innerHTML = '<option value="">-- Pilih Produk --</option>';
+                globalProductList = [];
+                if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="4" class="p-12 text-center text-slate-300 italic">Katalog kosong.</td></tr>'; return; }
+                let html = '';
+                snapshot.forEach((doc) => {
+                    const p = doc.data();
+                    const pid = doc.id;
+                    const img = p.image || "https://placehold.co/100";
+                    globalProductList.push({ id: pid, name: p.name, price: p.price, image: img, category: p.category });
+                    html += `
+                        <tr class="hover:bg-slate-50 transition border-b border-slate-50 group">
+                            <td class="p-8 pl-12 flex items-center gap-6">
+                                <img src="${img}" class="w-16 h-16 rounded-2xl object-cover border-4 border-white shadow-xl bg-white transition-transform group-hover:scale-105">
+                                <div>
+                                    <p class="font-black text-slate-800 text-sm tracking-tight leading-tight">${p.name}</p>
+                                    <p class="text-[9px] text-slate-400 uppercase tracking-widest mt-1">ID: ${pid.substring(0,8)}</p>
+                                </div>
+                            </td>
+                            <td class="p-8 font-black text-slate-700 text-base">Rp ${Number(p.price).toLocaleString()}</td>
+                            <td class="p-8"><span class="bg-slate-100 text-slate-500 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest">${p.category || 'Umum'}</span></td>
+                            <td class="p-8 pr-12 text-right"><span class="text-green-500 font-black text-[10px] uppercase tracking-widest bg-green-50 px-3 py-1 rounded-lg">AKTIF</span></td>
+                        </tr>`;
+                    const opt = document.createElement('option'); opt.value = pid; opt.innerText = p.name; adSelect.appendChild(opt);
+                });
+                tbody.innerHTML = html;
+            });
+        }
+
+        function loadMyOrders() {
+            if (!currentUser) return;
+            const q = query(collection(db, "orders"), where("sellerId", "==", currentUser.uid));
+            onSnapshot(q, (snapshot) => {
+                const container = document.getElementById('orders-container');
+                const orders = [];
+                let totalRevenue = 0;
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    orders.push({ id: doc.id, ...d });
+                    if(d.status === 'Selesai') totalRevenue += (Number(d.price) * Number(d.qty));
+                });
+                document.getElementById('stat-total-sales').innerText = "Rp " + totalRevenue.toLocaleString();
+                const pendingCount = orders.filter(o => o.status === 'Perlu Dikirim').length;
+                const badge = document.getElementById('order-badge');
+                badge.innerText = pendingCount;
+                badge.classList.toggle('hidden', pendingCount === 0);
+                const filtered = orders.filter(o => o.status === currentOrderFilter);
+                if (filtered.length === 0) { container.innerHTML = `<div class="bg-white/50 p-24 rounded-[4rem] border-4 border-dashed border-slate-100 text-center text-slate-300 font-black tracking-widest italic uppercase text-xs">Kosong</div>`; return; }
+                container.innerHTML = filtered.map(o => `
+                    <div class="premium-card p-8 md:p-10 rounded-[3rem] animate-fade-in relative overflow-hidden group">
+                        <div class="flex flex-col sm:flex-row justify-between mb-8 border-b border-slate-50 pb-8 gap-6">
+                            <div class="flex items-center gap-5">
+                                <img src="https://ui-avatars.com/api/?name=${o.buyerName || 'Buyer'}&background=8B5CF6&color=fff" class="w-14 h-14 rounded-2xl shadow-xl bg-white border-2 border-white">
+                                <div><p class="font-black text-slate-800 text-lg tracking-tight">${o.buyerName || 'Pembeli'}</p><p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Order #${o.id.substring(0,8)}</p></div>
+                            </div>
+                            <span class="text-[9px] font-black uppercase bg-primary/10 text-primary px-6 py-2.5 rounded-2xl self-center border border-primary/10 tracking-[0.15em] h-fit">${o.status}</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-8 items-center md:items-start">
+                            <div class="w-24 h-24 bg-slate-100 rounded-[2rem] flex items-center justify-center text-3xl text-slate-300 shadow-inner"><i class="fa-solid fa-box"></i></div>
+                            <div class="flex-1 text-center md:text-left"><h4 class="font-black text-2xl text-slate-800 tracking-tight leading-tight">${o.productName}</h4><p class="text-base font-bold text-slate-400 mt-2">${o.qty} Unit x Rp ${Number(o.price).toLocaleString()}</p></div>
+                            <div class="text-center md:text-right"><p class="text-[10px] font-black text-slate-300 uppercase tracking-widest">Total Bayar</p><p class="font-black text-primary text-3xl tracking-tighter mt-1">Rp ${(o.price * o.qty).toLocaleString()}</p></div>
+                        </div>
+                        <div class="mt-10 flex flex-col sm:flex-row justify-end gap-5">
+                            ${o.status === 'Perlu Dikirim' ? `
+                                <button onclick="processOrder('${o.id}', 'Dibatalkan')" class="text-[11px] font-black text-slate-300 h-14 px-10 py-4 uppercase tracking-widest hover:text-red-500 transition-colors">Batal</button>
+                                <button onclick="processOrder('${o.id}', 'Dikirim')" class="bg-primary text-white h-14 px-16 rounded-[1.5rem] shadow-2xl shadow-primary/30 font-black text-[11px] uppercase tracking-widest hover:bg-primaryDark transition-all active:scale-95">Kirim Barang</button>
+                            ` : ''}
+                            ${o.status === 'Dikirim' ? `
+                                <button onclick="processOrder('${o.id}', 'Selesai')" class="bg-emerald-500 text-white h-14 px-16 rounded-[1.5rem] shadow-2xl shadow-emerald-200 font-black text-[11px] uppercase tracking-widest hover:bg-emerald-600 transition-all active:scale-95">Selesaikan</button>
+                            ` : ''}
+                        </div>
+                    </div>`).join('');
+            });
+        }
+
+        // Global Handlers
+        window.triggerManualUpload = () => document.getElementById('manual-file-input').click();
+        window.handleManualFile = (input) => { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = (e) => { currentImageURL = e.target.result; showPreview(); }; reader.readAsDataURL(input.files[0]); } };
+        window.triggerMagicUpload = () => { showPreview(); const anim = document.getElementById('scan-animation'); anim.classList.remove('hidden'); const randomImg = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80"; currentImageURL = randomImg; document.getElementById('img-preview').src = randomImg; setTimeout(() => { anim.classList.add('hidden'); document.getElementById('inp-name').value = "Watch Elite (AI Scan)"; document.getElementById('inp-price').value = 950000; }, 2000); };
+        function showPreview() { document.getElementById('upload-choices').classList.add('hidden'); document.getElementById('upload-preview-container').classList.remove('hidden'); document.getElementById('img-preview').src = currentImageURL; }
+        window.resetUpload = () => { currentImageURL = ""; document.getElementById('upload-choices').classList.remove('hidden'); document.getElementById('upload-preview-container').classList.add('hidden'); document.getElementById('manual-file-input').value = ""; document.getElementById('inp-name').value = ""; document.getElementById('inp-price').value = ""; }
+        window.saveProduct = async () => { const btn = document.getElementById('btn-save-product'), n = document.getElementById('inp-name').value, p = document.getElementById('inp-price').value, c = document.getElementById('inp-category').value; if (!n || !p) return alert("Isi data!"); btn.innerHTML = "..."; btn.disabled = true; try { await addDoc(collection(db, "products"), { sellerId: currentUser.uid, name: n, price: Number(p), category: c, image: currentImageURL || "https://placehold.co/200", createdAt: new Date().toISOString() }); alert("Berhasil!"); closeModal(); resetUpload(); } catch (e) { alert(e.message); } finally { btn.innerHTML = "SIMPAN"; btn.disabled = false; } };
+        window.switchView = (id) => { document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active')); document.getElementById(`view-${id}`).classList.add('active'); document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active')); const btn = document.querySelector(`button[onclick="switchView('${id}')"]`); if(btn) btn.classList.add('active'); document.getElementById('page-title').innerText = id.charAt(0).toUpperCase() + id.slice(1); if (window.innerWidth < 768) toggleMobileSidebar(); };
+        window.toggleMobileSidebar = () => { const sb = document.getElementById('main-sidebar'), ov = document.getElementById('mobile-sidebar-overlay'); sb.classList.toggle('-translate-x-full'); ov.classList.toggle('hidden'); };
+        window.openAddProductModal = () => { document.getElementById('add-product-modal').classList.remove('hidden'); resetUpload(); };
+        window.closeModal = () => document.getElementById('add-product-modal').classList.add('hidden');
+        window.processOrder = async (id, status) => { try { await updateDoc(doc(db, "orders", id), { status }); } catch (e) { alert(e.message); } };
+        window.filterOrders = (s) => { currentOrderFilter = s; document.querySelectorAll('.order-tab').forEach(t => t.classList.remove('active')); const m = { 'Perlu Dikirim': 'tab-dikirim', 'Dikirim': 'tab-sedang-dikirim', 'Selesai': 'tab-selesai' }; document.getElementById(m[s]).classList.add('active'); loadMyOrders(); };
+        window.simulateOrder = async () => { if (globalProductList.length === 0) return alert("Upload produk!"); const p = globalProductList[Math.floor(Math.random()*globalProductList.length)]; try { await addDoc(collection(db, "orders"), { sellerId: currentUser.uid, productId: p.id, productName: p.name, price: p.price, qty: 1, buyerName: "Guest", status: 'Perlu Dikirim', createdAt: new Date().toISOString() }); alert("Order masuk!"); } catch (e) { alert(e.message); } };
+        window.saveStoreProfile = async () => { const n = document.getElementById('input-store-name').value; if(!n) return; try { await updateDoc(doc(db, "users", currentUser.uid), { name: n }); alert("Profil diupdate!"); location.reload(); } catch(e) { alert("Gagal."); } };
+        window.handleStoreToggle = (cb) => { const s = document.getElementById('status-desc'), h = document.getElementById('header-store-status'); s.innerText = cb.checked ? "Buka" : "Libur"; h.innerText = cb.checked ? "● Online" : "● Offline"; h.className = cb.checked ? "text-[9px] text-green-500 font-black" : "text-[9px] text-red-500 font-black"; };
+        window.handleLogoUpload = (i) => { if (i.files && i.files[0]) { const r = new FileReader(); r.onload = (e) => { document.getElementById('settings-logo-preview').src = e.target.result; document.getElementById('header-store-logo').src = e.target.result; }; r.readAsDataURL(i.files[0]); } };
+        window.switchSettingsTab = (id) => { document.querySelectorAll('.settings-content').forEach(el => el.classList.remove('active')); document.getElementById(`setting-${tabId}`).classList.add('active'); document.querySelectorAll('.settings-menu-item').forEach(btn => btn.classList.remove('active')); event.currentTarget.classList.add('active'); };
+        
+        window.generateAd = () => { 
+            const sel = document.getElementById('ad-product-select').value; 
+            if(!sel) return alert("Pilih produk dulu!"); 
+            document.getElementById('ad-result-container').classList.remove('hidden'); 
+            const p = globalProductList.find(x => x.id === sel); 
+            document.getElementById('ad-preview-card').innerHTML = `<h3 class="text-3xl font-black mb-4">PENAWARAN SPESIAL!</h3><img src="${p.image}" class="w-32 h-32 rounded-3xl mx-auto mb-4 bg-white shadow-2xl"><p class="font-bold text-xl uppercase tracking-tighter">${p.name}</p><p class="text-4xl font-black mt-2">Rp ${Number(p.price).toLocaleString()}</p><div class="mt-6 text-[10px] font-bold opacity-60 uppercase">Dapatkan di SmarLok</div>`; 
+        };
+        
+        window.downloadAd = () => alert("Poster iklan telah diproses untuk diunduh!");
+        window.saveAutoNego = () => alert("Konfigurasi NegoBot telah berhasil diperbarui!");
+
+        // UPDATED: Global Logout Function
+        window.logout = async () => {
+            if(confirm("Yakin ingin keluar dari Seller Center SmarLok?")) {
+                try {
+                    await signOut(auth);
+                    window.location.href = 'login.html';
+                } catch (error) {
+                    console.error("Logout Error:", error);
+                    alert("Gagal keluar. Coba lagi.");
+                }
+            }
+        }
+
+        // VISUALS: Modern Responsive Chart
+        const initSalesChart = () => {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(139, 92, 246, 0.4)');
+            gradient.addColorStop(0.6, 'rgba(139, 92, 246, 0.05)');
+            gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+
+            new Chart(ctx, { 
+                type: 'line', 
+                data: { 
+                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], 
+                    datasets: [{ 
+                        label: 'Pengunjung', 
+                        data: [420, 580, 510, 750, 680, 950, 820], 
+                        borderColor: '#8B5CF6', 
+                        borderWidth: 6, 
+                        fill: true, 
+                        backgroundColor: gradient, 
+                        tension: 0.45,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#8B5CF6',
+                        pointBorderWidth: 3,
+                        pointHoverRadius: 10,
+                        pointHoverBackgroundColor: '#8B5CF6',
+                        pointHoverBorderColor: '#fff',
+                    }] 
+                }, 
+                options: { 
+                    maintainAspectRatio: false, 
+                    responsive: true,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            padding: 16,
+                            titleFont: { family: 'Plus Jakarta Sans', size: 14, weight: '800' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 13 },
+                            cornerRadius: 16,
+                            displayColors: false
+                        }
+                    }, 
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(226, 232, 240, 0.3)', drawBorder: false }, 
+                            border: { display: false }, 
+                            ticks: { 
+                                font: { family: 'Plus Jakarta Sans', weight: '800', size: 10 },
+                                color: '#cbd5e1',
+                                padding: 12
+                            } 
+                        }, 
+                        x: { 
+                            grid: { display: false }, 
+                            border: { display: false }, 
+                            ticks: { 
+                                font: { family: 'Plus Jakarta Sans', weight: '800', size: 10 },
+                                color: '#cbd5e1',
+                                padding: 12
+                            } 
+                        } 
+                    },
+                    interaction: { intersect: false, mode: 'index' }
+                } 
+            });
+        }
+
+        const initSidebarRain = () => { const canvas = document.getElementById('sidebar-bg-canvas'); if(!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = 256; canvas.height = window.innerHeight; let particles = []; for(let i=0; i<60; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*0.4+0.1 }); function draw() { ctx.clearRect(0,0,canvas.width, canvas.height); ctx.fillStyle = "rgba(139, 92, 246, 0.35)"; particles.forEach(p => { p.y += p.s; if(p.y > canvas.height) p.y = -10; ctx.beginPath(); ctx.arc(p.x, p.y, 1.3, 0, Math.PI*2); ctx.fill(); }); requestAnimationFrame(draw); } draw(); }
+        const init3D = () => { const container = document.getElementById('canvas-container-3d'); if(!container) return; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(75, container.clientWidth / 500, 0.1, 1000), renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); renderer.setSize(container.clientWidth, 500); container.appendChild(renderer.domElement); const geometry = new THREE.BufferGeometry(), positions = new Float32Array(1000 * 3); for(let i=0; i<1000*3; i++) positions[i] = (Math.random() - 0.5) * 25; geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3)); const material = new THREE.PointsMaterial({ size: 0.06, color: 0x8B5CF6, transparent: true, opacity: 0.4 }); const points = new THREE.Points(geometry, material); scene.add(points); camera.position.z = 8; const animate = () => { requestAnimationFrame(animate); points.rotation.y += 0.0008; renderer.render(scene, camera); }; animate(); };
+
+        document.addEventListener('DOMContentLoaded', () => { init3D(); initSidebarRain(); initSalesChart(); gsap.from(".view-section.active > *", { opacity: 0, y: 50, duration: 1, stagger: 0.1, ease: "expo.out" }); });
+    </script>
+</body>
+</html>
